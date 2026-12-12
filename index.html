@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFETO — боты, сайты, карточки и скрипты на заказ</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #533483);
+        background-size: 400% 400%;
+        animation: gradient 15s ease infinite;
+        color: #fff;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    @keyframes gradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Плавающие пузыри на фоне */
+    .bubble {
+        position: fixed;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+        pointer-events: none;
+        z-index: 0;
+        animation: float 20s ease-in-out infinite;
+    }
+    .bubble:nth-child(1) { width: 300px; height: 300px; top: 10%; left: -80px; }
+    .bubble:nth-child(2) { width: 200px; height: 200px; top: 60%; right: -60px; animation-delay: -5s; }
+    .bubble:nth-child(3) { width: 150px; height: 150px; top: 30%; left: 70%; animation-delay: -10s; }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-40px) scale(1.1); }
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+    /* Шапка */
+    header {
+        position: sticky; top: 0; z-index: 100;
+        background: rgba(26, 26, 46, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .logo { font-size: 1.6em; font-weight: 800; letter-spacing: 2px; }
+    .logo span { color: #00d9ff; }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 28px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: none;
+        font-size: 1em;
+    }
+    .btn-vk { background: #0077ff; color: #fff; box-shadow: 0 4px 20px rgba(0, 119, 255, 0.4); }
+    .btn-vk:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(0, 119, 255, 0.6); }
+
+    /* Первый экран */
+    .hero {
+        text-align: center;
+        padding: 90px 20px 70px;
+    }
+    .hero h1 {
+        font-size: clamp(1.8em, 5vw, 3.2em);
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(90deg, #00d9ff, #a55bff, #ff5b9e, #00d9ff);
+        background-size: 300% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 6s linear infinite;
+    }
+    @keyframes shine { to { background-position: 300% center; } }
+
+    .hero p {
+        font-size: 1.2em;
+        color: #cfd8ff;
+        max-width: 600px;
+        margin: 0 auto 35px;
+        line-height: 1.6;
+    }
+    .btn-big { padding: 16px 40px; font-size: 1.15em; }
+
+    /* Появление блоков при прокрутке */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* Секции */
+    section { padding: 60px 0; }
+    h2 {
+        text-align: center;
+        font-size: 2.2em;
+        margin-bottom: 15px;
+    }
+    .section-sub {
+        text-align: center;
+        color: #a9b4e0;
+        margin-bottom: 45px;
+        font-size: 1.1em;
+    }
+
+    /* Карточки услуг */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+    }
+    .card {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        backdrop-filter: blur(8px);
+        transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .card:hover {
+        transform: translateY(-10px);
+        border-color: #00d9ff;
+        box-shadow: 0 15px 40px rgba(0, 217, 255, 0.25);
+    }
+    .card .icon { font-size: 3em; margin-bottom: 15px; }
+    .card h3 { font-size: 1.4em; margin-bottom: 10px; }
+    .card .price {
+        font-size: 2.2em;
+        font-weight: 800;
+        color: #00d9ff;
+        margin: 15px 0;
+    }
+    .card p { color: #cfd8ff; line-height: 1.5; margin-bottom: 20px; min-height: 70px; }
+    .card .btn { width: 100%; }
+
+    /* Преимущества */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .feature {
+        background: rgba(255,255,255,0.05);
+        border-radius: 16px;
+        padding: 25px;
+        transition: transform 0.3s ease;
+    }
+    .feature:hover { transform: scale(1.04); }
+    .feature .f-icon { font-size: 2.2em; margin-bottom: 10px; }
+    .feature h4 { margin-bottom: 8px; font-size: 1.15em; }
+    .feature p { color: #cfd8ff; font-size: 0.95em; line-height: 1.5; }
+
+    /* Как заказать */
+    .steps { max-width: 700px; margin: 0 auto; }
+    .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+        transition: transform 0.3s ease;
+    }
+    .step:hover { transform: translateX(10px); }
+    .step-num {
+        flex-shrink: 0;
+        width: 50px; height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00d9ff, #a55bff);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4em; font-weight: 800;
+    }
+    .step h4 { margin-bottom: 6px; font-size: 1.15em; }
+    .step p { color: #cfd8ff; line-height: 1.5; }
+
+    .center { text-align: center; margin-top: 40px; }
+
+    /* Звёзды-декор */
+    .star { position: fixed; color: rgba(255,255,255,0.5); animation: twinkle 3s ease-in-out infinite; pointer-events: none; z-index: 0; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+
+    footer {
+        text-align: center;
+        padding: 40px 20px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        color: #a9b4e0;
+    }
+    footer a { color: #00d9ff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+        .hero { padding: 60px 15px 50px; }
+        .card p { min-height: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+<span class="star" style="top:15%; left:20%;">✦</span>
+<span class="star" style="top:40%; left:80%; animation-delay:1s;">✦</span>
+<span class="star" style="top:70%; left:10%; animation-delay:2s;">✦</span>
+<span class="star" style="top:85%; left:60%; animation-delay:0.5s;">✦</span>
+
+<header>
+    <div class="container nav">
+        <div class="logo">FFE<span>TO</span></div>
+        <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Написать в ВК</a>
+    </div>
+</header>
+
+<div class="hero">
+    <h1>Создаю боты, сайты и скрипты, которые просто работают</h1>
+    <p>Telegram и ВКонтакте боты • сайты под ключ • карточки товаров • скрипты на Python. Быстро, недорого, с правками до полного результата.</p>
+    <a class="btn btn-vk btn-big" href="https://vk.ru/ffeto8ng" target="_blank">Сделать заказ в ВК</a>
+</div>
+
+<section class="container fade-in">
+    <h2>Услуги и цены</h2>
+    <p class="section-sub">Честные цены, никаких скрытых доплат</p>
+    <div class="grid">
+        <div class="card">
+            <div class="icon">🤖</div>
+            <h3>Бот для Telegram / ВК</h3>
+            <p>Бот под любую задачу: приём заявок, автоответы, рассылки, мини-магазины и всё, что придумаете.</p>
+            <div class="price">500 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Заказать</a>
+        </div>
+        <div class="card">
+            <div class="icon">🌐</div>
+            <h3>Сайт под ключ</h3>
+            <p>Сайт-визитка, лендинг или страница услуги. Красиво, адаптивно под телефон и быстро.</p>
+            <div class="price">1 000 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Заказать</a>
+        </div>
+        <div class="card">
+            <div class="icon">🖼️</div>
+            <h3>Карточка товара</h3>
+            <p>Яркая продающая карточка для маркетплейса или соцсетей — то, что цепляет взгляд и продаёт.</p>
+            <div class="price">100 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Заказать</a>
+        </div>
+        <div class="card">
+            <div class="icon">⚙️</div>
+            <h3>Скрипт простой</h3>
+            <p>Автоматизация рутины на Python: парсинг, обработка файлов, мелкие задачи под ключ.</p>
+            <div class="price">500 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Заказать</a>
+        </div>
+        <div class="card">
+            <div class="icon">🚀</div>
+            <h3>Скрипт сложный</h3>
+            <p>Серьёзная автоматизация: боты с логикой, интеграции с API, системы с базами данных.</p>
+            <div class="price">1 000 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Заказать</a>
+        </div>
+        <div class="card">
+            <div class="icon">💬</div>
+            <h3>Консультация</h3>
+            <p>Не знаете, что нужно? Напишите — помогу определиться с задачей и посчитаю цену. Бесплатно.</p>
+            <div class="price">0 ₽</div>
+            <a class="btn btn-vk" href="https://vk.ru/ffeto8ng" target="_blank">Написать</a>
+        </div>
+    </div>
+</section>
+
+<section class="container fade-in">
+    <h2>Как заказать</h2>
+    <p class="section-sub">Всего три простых шага</p>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div>
+                <h4>Выберите, что нужно</h4>
+                <p>Посмотрите услуги выше и решите, какой заказ вам подходит. Если сомневаетесь — просто напишите, разберёмся вместе.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div>
+                <h4>Напишите в ВКонтакте</h4>
+                <p>Нажмите на любую кнопку «Заказать» или перейдите в профиль. Опишите задачу своими словами — коротко и без формальностей.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div>
+                <h4>Получите результат</h4>
+                <p>Я делаю работу и присылаю вам её в готовом виде. Что-то не так — скажите, поправлю бесплатно.</p>
+            </div>
+        </div>
+    </div>
+    <div class="center">
+        <a class="btn btn-vk btn-big" href="https://vk.ru/ffeto8ng" target="_blank">Написать в ВК и сделать заказ</a>
+    </div>
+</section>
+
+<section class="container fade-in">
+    <h2>Почему заказывают у меня</h2>
+    <p class="section-sub">Пять причин доверить задачу именно сюда</p>
+    <div class="features">
+        <div class="feature">
+            <div class="f-icon">⚡</div>
+            <h4>Быстро</h4>
+            <p>Начинаю работу сразу после обсуждения и не тяну до последнего.</p>
+        </div>
+        <div class="feature">
+            <div class="f-icon">💰</div>
+            <h4>Честные цены</h4>
+            <p>Цена известна заранее и не вырастет в процессе работы.</p>
+        </div>
+        <div class="feature">
+            <div class="f-icon">🔧</div>
+            <h4>Правки бесплатно</h4>
+            <p>Дорабатываю результат, пока вы не скажете «то, что нужно».</p>
+        </div>
+        <div class="feature">
+            <div class="f-icon">📱</div>
+            <h4>Всё под телефон</h4>
+            <p>Сайты и карточки отлично выглядят и на компьютере, и на смартфоне.</p>
+        </div>
+        <div class="feature">
+            <div class="f-icon">🤝</div>
+            <h4>На связи всегда</h4>
+            <p>Отвечаю в ВК быстро и живо, без молчания на неделю.</p>
+        </div>
+    </div>
+</section>
+
+<section class="container fade-in" style="text-align: center;">
+    <h2>Есть идея? Давайте её воплотим 💡</h2>
+    <p class="section-sub">Напишите прямо сейчас — обсудим задачу и сделаем</p>
+    <a class="btn btn-vk btn-big" href="https://vk.ru/ffeto8ng" target="_blank">Перейти в ВКонтакте</a>
+</section>
+
+<footer>
+    <p>FFETO — боты, сайты, карточки и скрипты на заказ</p>
+    <p>Связь: <a href="https://vk.ru/ffeto8ng" target="_blank">vk.ru/ffeto8ng</a></p>
+</footer>
+
+<script>
+    // Плавное появление блоков при прокрутке
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Мерцание звёзд с разной скоростью
+    document.querySelectorAll('.star').forEach(star => {
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+    });
+</script>
+
+</body>
+</html>
